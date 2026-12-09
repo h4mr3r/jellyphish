@@ -1,0 +1,307 @@
+{{define "body"}}
+<div class="col-sm-9 col-sm-offset-3 col-md-10 col-md-offset-2 main">
+    <div class="row">
+        <h1 class="page-header">
+            Campaigns
+        </h1>
+    </div>
+    <div id="flashes" class="row"></div>
+    <div class="row">
+        <button type="button" class="btn btn-primary" data-toggle="modal" data-backdrop="static" data-target="#modal"
+            onclick="edit('new')">
+            <i class="fa fa-plus"></i> New Campaign</button>
+    </div>
+    &nbsp;
+
+    <ul class="nav nav-tabs" role="tablist">
+        <li class="active" role="activeCampaigns"><a href="#activeCampaigns" aria-controls="activeCampaigns" role="tab"
+                data-toggle="tab">Active Campaigns</a></li>
+        <li role="archivedCampaigns"><a href="#archivedCampaigns" aria-controls="archivedCampaigns" role="tab"
+                data-toggle="tab">Archived Campaigns</a></li>
+    </ul>
+    </br>
+    <div class="tab-content">
+        <div role="tabpanel" class="tab-pane active" id="activeCampaigns">
+            <div id="flashes" class="row"></div>
+            &nbsp;
+            <div id="loading">
+                <i class="fa fa-spinner fa-spin fa-4x"></i>
+            </div>
+            <div id="emptyMessage" class="row" style="display:none;">
+                <div class="alert alert-info">
+                    No campaigns created yet. Let's create one!
+                </div>
+            </div>
+            <div class="row">
+                <table id="campaignTable" class="table" style="display:none;">
+                    <thead>
+                        <tr>
+                            <th class="col-md-3">Name</th>
+                            <th class="col-md-4">Created Date</th>
+                            <th class="col-md-2">Status</th>
+                            <th class="col-md-3 no-sort"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div role="tabpanel" class="tab-pane" id="archivedCampaigns">
+            </br>
+            <div id="emptyMessage" class="row" style="display:none;">
+                </br>
+                <div class="alert alert-info">
+                    No archived campaigns.
+                </div>
+            </div>
+            <div class="row">
+                <table id="campaignTableArchive" class="table" style="display:none;">
+                    <thead>
+                        <tr>
+                            <th class="col-md-3">Name</th>
+                            <th class="col-md-4">Created Date</th>
+                            <th class="col-md-2">Status</th>
+                            <th class="col-md-3 no-sort"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="dismiss()">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title" id="campaignModalLabel">New Campaign</h4>
+            </div>
+            <div class="modal-body" id="modal_body">
+                <div class="row" id="modal.flashes"></div>
+                <div class="form-group">
+                    <label for="name">Name:</label>
+                    <input type="text" class="form-control" id="name" placeholder="Campaign name" autofocus>
+                    <label class="control-label" for="campaign_type">Campaign Type:</label>
+                    <select class="form-control" id="campaign_type">
+                        <option value="landing_page">Landing Page &mdash; JellyPhish serves the page</option>
+                        <option value="aitm">AiTM Proxy (Evilginx) &mdash; Reverse proxy</option>
+                    </select>
+                    <label class="control-label" for="template">Email Template:</label>
+                    <select class="form-control" placeholder="Template Name" id="template" />
+                    <option></option>
+                    </select>
+                    <div id="landingPageRow">
+                        <label class="control-label" for="page">Landing Page:</label>
+                        <select class="form-control" placeholder="Landing Page" id="page" />
+                        <option></option>
+                        </select>
+                    </div>
+                    <label class="control-label" for="url" id="urlLabel">URL:
+                        <i class="fa fa-question-circle" data-toggle="tooltip" data-placement="right" title="Location of JellyPhish listener (must be reachable by targets!)"></i>
+                    </label>
+                    <input type="text" class="form-control" placeholder="http://192.168.1.1" id="url" />
+                    <div id="aitmBlock" style="display:none;">
+                        <label class="control-label" for="encryption_key">Lure Encryption Key:
+                            <i class="fa fa-question-circle" data-toggle="tooltip" data-placement="right" title="Must match the enc_key configured on your Evilginx server. Leave blank if you are not using encrypted lure parameters."></i>
+                        </label>
+                        <input type="text" autocomplete="off" class="form-control" id="encryption_key" placeholder="(copy the enc_key value from your Evilginx server config)" />
+                        <div class="alert alert-info" style="margin-top:12px;">
+                            <strong><i class="fa fa-server"></i> AiTM edge &mdash; infrastructure checklist (you provision this):</strong>
+                            <ul style="margin:8px 0 0; padding-left:18px;">
+                                <li>Register a domain and <b>delegate its NS records</b> to your Evilginx host's public IP.</li>
+                                <li>Give the Evilginx host a <b>public IP</b> with ports <b>53 (DNS), 80 and 443</b> reachable.</li>
+                                <li>On Evilginx: set the domain + IP, load your phishlet, create a lure, and paste its <b>Lure URL</b> into the URL field above.</li>
+                                <li>Point Evilginx's gophish reporting at this JellyPhish admin URL + your API key.</li>
+                            </ul>
+                            Wildcard TLS is issued automatically by Evilginx (Let's Encrypt). The domain, DNS delegation, and public IP are yours to provide &mdash; no software can create them for you.
+                        </div>
+                        <button type="button" class="btn btn-xs btn-default" id="aitmHelpBtn" data-toggle="tooltip" data-placement="right"
+                            title="Step-by-step: DNS delegation, Evilginx, and wiring it back to JellyPhish.">
+                            <i class="fa fa-question-circle"></i> How to set up
+                        </button>
+                        <div id="aitmHelp" style="display:none; margin-top:10px;">
+                            <div class="text-muted" style="margin-bottom:6px;"><small>Full runbook: <code>docs/EVILGINX_SETUP.md</code></small></div>
+                            <b>1. DNS (at your registrar)</b>
+                            <ul style="padding-left:18px; margin-bottom:8px;">
+                                <li>Glue records: <code>ns1.&lt;domain&gt;</code> and <code>ns2.&lt;domain&gt;</code> &rarr; your Evilginx public IP.</li>
+                                <li>Set the domain's <b>NS</b> to those <code>ns1/ns2</code> hosts. Open ports <b>53, 80, 443</b>.</li>
+                            </ul>
+                            <b>2. Evilginx (on the edge host)</b>
+                            <pre style="margin:6px 0;">cd evilginx2 &amp;&amp; make
+sudo ./build/evilginx -p ./phishlets
+
+config domain &lt;domain&gt;
+config ipv4 external &lt;EVILGINX_IP&gt;
+config autocert on
+phishlets hostname &lt;phishlet&gt; login.&lt;domain&gt;
+phishlets enable &lt;phishlet&gt;
+lures create &lt;phishlet&gt;
+lures get-url 0        # copy this Lure URL</pre>
+                            <b>3. Point Evilginx back at JellyPhish</b>
+                            <pre style="margin:6px 0;">config gophish admin_url https://&lt;jellyphish&gt;:3333
+config gophish api_key &lt;YOUR_API_KEY&gt;
+config gophish insecure true
+config gophish test        # expect "connection successful"</pre>
+                            <b>4. This campaign</b>
+                            <ul style="padding-left:18px; margin-bottom:8px;">
+                                <li>Paste the <b>Lure URL</b> (from <code>lures get-url</code>) into the URL field above.</li>
+                                <li>Leave the <b>Encryption Key blank</b> for community Evilginx (set it only for Evilginx Pro).</li>
+                                <li>Choose the Email Template (its link is the URL variable), Sending Profile, and Group &rarr; Launch.</li>
+                            </ul>
+                            <b>5. Verify</b>
+                            <div>Click the lure &rarr; log in on the proxied site. The campaign timeline shows
+                                <em>Opened / Clicked Link / Submitted Data</em>, and Evilginx <code>sessions</code> holds the captured tokens.</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="control-label" for="url">Launch Date </label>
+                            <input type="text" class="form-control" id="launch_date" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="control-label" for="delay">Send Emails By (Optional)
+                                <i class="fa fa-question-circle" data-toggle="tooltip" data-placement="right" title="If specified, JellyPhish will send emails evenly between the campaign launch and this date."></i>
+                            </label>
+                            <input type="text" class="form-control" id="send_by_date" autocomplete="random-data"/> <!--Chrome ignores autocomplete="off".-->
+                        </div>
+                    </div>
+                    <label class="control-label" for="profile">Sending Profile:</label>
+                    <div class="input-group">
+                        <select class="form-control" placeholder="Sending Profile" id="profile" />
+                        <option></option>
+                        </select>
+                        <span class="input-group-btn">
+                            <button type="button" data-toggle="modal" data-backdrop="static" data-target="#sendTestEmailModal"
+                                class="btn btn-primary button">
+                                <i class="fa fa-envelope"></i> Send Test Email</button>
+                        </span>
+                    </div>
+                    <label class="control-label" for="users">Groups:</label>
+                    <select class="form-control" id="users" multiple="multiple"></select>
+                    <div class="checkbox checkbox-primary" id="track_opens" style="margin-top:12px;">
+                        <input id="track_opens_checkbox" type="checkbox" checked>
+                        <label for="track_opens_checkbox">Track email opens
+                            <i class="fa fa-question-circle" data-toggle="tooltip" data-placement="right"
+                                title="Embed the open-tracking pixel when the template includes it. Uncheck for high-security sends to skip the extra remote image fetch that can hurt deliverability — click tracking still works."></i>
+                        </label>
+                    </div>
+                    <div class="checkbox checkbox-primary" id="obfuscate_page" style="margin-top:6px;">
+                        <input id="obfuscate_page_checkbox" type="checkbox">
+                        <label for="obfuscate_page_checkbox">Obfuscate landing page
+                            <i class="fa fa-question-circle" data-toggle="tooltip" data-placement="right"
+                                title="Serve the landing page wrapped in a JS bootstrap that reassembles the real HTML in the browser. A static scanner (which does not run JavaScript) sees only an opaque blob instead of the page content, form fields, and brand terms; a real browser renders it normally. Ignored for AiTM campaigns (no landing page)."></i>
+                        </label>
+                        <button type="button" class="btn btn-xs btn-default" id="obfuscateAboutBtn" style="margin-left:6px;"
+                            data-toggle="tooltip" data-placement="right"
+                            title="How landing-page obfuscation works, and where to edit it.">
+                            <i class="fa fa-info-circle"></i> About
+                        </button>
+                        <div id="obfuscateAbout" style="display:none; margin-top:8px; padding:10px; border:1px solid #444; background:rgba(0,0,0,0.15); font-size:12px;">
+                            <b>How it works</b>
+                            <ul style="padding-left:18px; margin:4px 0 8px;">
+                                <li>The landing HTML is XOR-masked with a random per-response byte, base64-encoded, split into chunks, and wrapped in a small inline JS bootstrap.</li>
+                                <li>A static scanner that does <b>not</b> run JavaScript sees only an opaque blob &mdash; no page text, form fields, or brand terms. A real browser runs the bootstrap and rebuilds the page (via <code>TextDecoder</code> + <code>document.write</code>), rendering it normally.</li>
+                                <li>It is lightweight (mask + base64, not encryption): it defeats static string/keyword scanning of the delivered body, not an analyst who runs the JS.</li>
+                                <li>Applies to multi-stage pages too (each stage is obfuscated). The stronger <em>Browser check before landing</em> takes precedence. Ignored for AiTM campaigns.</li>
+                            </ul>
+                            <b>How &amp; where to edit</b>
+                            <ul style="padding-left:18px; margin:4px 0 4px;">
+                                <li>Defined in <code>webobf/webobf.go</code> (Go source &mdash; editing needs a rebuild).</li>
+                                <li><b>Encoding / bootstrap:</b> <code>EncodePayload</code> (the mask + chunking) and the <code>bootstrap</code> HTML/JS template that decodes and writes the page.</li>
+                                <li><b>Chunk size:</b> the <code>chunkSize</code> constant.</li>
+                                <li>The obfuscated page is emitted by <code>renderHTML</code> in <code>controllers/phish.go</code> when this box is ticked.</li>
+                                <li>After editing: <code>go test ./webobf/ &amp;&amp; go build ./...</code></li>
+                            </ul>
+                            <div class="text-muted"><small>Details: <code>docs/EVASION_TIER3.md</code> &middot; <code>docs/FEATURE_CATALOG.md</code> (OPSEC-07)</small></div>
+                        </div>
+                    </div>
+                    <div class="checkbox checkbox-primary" id="browser_check" style="margin-top:6px;">
+                        <input id="browser_check_checkbox" type="checkbox">
+                        <label for="browser_check_checkbox">Browser check before landing
+                            <i class="fa fa-question-circle" data-toggle="tooltip" data-placement="right"
+                                title="Serve a 'checking your browser' interstitial that reveals the landing page only after the client proves it is a real interactive browser (runs JavaScript across event-loop ticks past a short timing gate). Defeats non-JS scanners and fetch-and-discard prefetchers. Content is also obfuscated. Takes precedence over 'Obfuscate landing page'. Ignored for AiTM campaigns."></i>
+                        </label>
+                        <button type="button" class="btn btn-xs btn-default" id="browserCheckAboutBtn" style="margin-left:6px;"
+                            data-toggle="tooltip" data-placement="right"
+                            title="How the browser check works, and where to edit it.">
+                            <i class="fa fa-info-circle"></i> About
+                        </button>
+                        <div id="browserCheckAbout" style="display:none; margin-top:8px; padding:10px; border:1px solid #444; background:rgba(0,0,0,0.15); font-size:12px;">
+                            <b>How it works</b>
+                            <ul style="padding-left:18px; margin:4px 0 8px;">
+                                <li>Instead of the landing page, the visitor first gets a generic <em>&ldquo;Checking your browser&hellip;&rdquo;</em> page.</li>
+                                <li>The real page is delivered <b>obfuscated</b> (never in clear text) and is assembled in the browser only after it: runs JavaScript, keeps a live event loop for <b>~0.6&nbsp;s</b>, and passes a browser-environment check.</li>
+                                <li>Non-JS scanners, sandboxes, and fetch-and-discard prefetchers never see the page; a real browser passes imperceptibly.</li>
+                                <li>Takes precedence over <em>Obfuscate landing page</em>. Ignored for AiTM campaigns (no landing page).</li>
+                            </ul>
+                            <b>How &amp; where to edit</b>
+                            <ul style="padding-left:18px; margin:4px 0 4px;">
+                                <li>Defined in <code>interstitial/interstitial.go</code> (Go source &mdash; editing needs a rebuild).</li>
+                                <li><b>Wait time:</b> the <code>defaultDelayMS</code> constant (600 ms).</li>
+                                <li><b>Look/text:</b> the <code>challengePage</code> HTML/CSS (the spinner and &ldquo;Checking your browser&rdquo; message). In CSS, write literal <code>%</code> as <code>%%</code>.</li>
+                                <li><b>Gate logic:</b> the inline <code>&lt;script&gt;</code> (add checks like <code>navigator.webdriver</code>, or require a real mouse/scroll interaction before revealing).</li>
+                                <li>After editing: <code>go test ./interstitial/ &amp;&amp; go build ./...</code></li>
+                            </ul>
+                            <div class="text-muted"><small>Details: <code>docs/EVASION_TIER3.md</code> &middot; <code>docs/FEATURE_CATALOG.md</code> (OPSEC-08)</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal" onclick="dismiss()">Close</button>
+                <button type="button" id="launchButton" class="btn btn-primary" onclick="launch()">
+                    <i class="fa fa-rocket"></i> Launch Campaign</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Send Test Email Modal -->
+<div class="modal" id="sendTestEmailModal" tabindex="-1" role="dialog" aria-labelledby="modalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <!-- New Email Modal -->
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title" id="sendTestEmailModalTitle">Send Test Email</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row" id="sendTestEmailModal.flashes"></div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <label class="control-label" for="to">Send Test Email to:</label>
+                    </div>
+                    <br>
+                    <div class="col-sm-2">
+                        <input type="text" class="form-control" placeholder="First Name" name="to_first_name">
+                    </div>
+                    <div class="col-sm-2">
+                        <input type="text" class="form-control" placeholder="Last Name" name="to_last_name">
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="email" class="form-control" placeholder="Email" name="to_email" required>
+                    </div>
+                    <div class="col-sm-4">
+                        <input type="text" class="form-control" placeholder="Position" name="to_position">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" data-dismiss="modal" class="btn btn-default">Cancel</button>
+                <button type="button" class="btn btn-primary" id="sendTestModalSubmit" onclick="sendTestEmail()">
+                    <i class="fa fa-envelope"></i> Send</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}} {{define "scripts"}}
+<script src="/js/dist/app/campaigns.min.js"></script>
+<script src="/js/src/app/campaign_type.js"></script>
+{{end}}

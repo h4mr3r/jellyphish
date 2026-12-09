@@ -1,0 +1,85 @@
+{{define "body"}}
+<div class="col-sm-9 col-sm-offset-3 col-md-10 col-md-offset-2 main">
+    <h1 class="page-header">Engagement</h1>
+    <div id="flashes" class="row"></div>
+
+    <!-- Kill switch -->
+    {{if .Engagement.KillSwitchEngaged}}
+    <div class="alert alert-danger">
+        <h4><i class="fa fa-exclamation-triangle"></i> Kill switch is ENGAGED</h4>
+        <p>All sending is halted and landing pages are neutralized (they serve a benign response and record nothing).</p>
+        <form method="post" action="/engagement" style="margin-top:10px;">
+            <input type="hidden" name="csrf_token" value="{{.Token}}" />
+            <input type="hidden" name="action" value="revive" />
+            <button type="submit" class="btn btn-default">Clear kill switch &amp; resume</button>
+        </form>
+    </div>
+    {{else}}
+    <div class="panel panel-default">
+        <div class="panel-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+                <strong>Kill switch</strong> is clear &mdash; the engagement is live.
+                <div class="text-muted">Engaging it immediately halts all sending and serves a benign page to every visitor.</div>
+            </div>
+            <form method="post" action="/engagement" onsubmit="return confirm('Engage the kill switch? This halts ALL sending and neutralizes every landing page immediately.');">
+                <input type="hidden" name="csrf_token" value="{{.Token}}" />
+                <input type="hidden" name="action" value="kill" />
+                <button type="submit" class="btn btn-danger"><i class="fa fa-power-off"></i> Engage kill switch</button>
+            </form>
+        </div>
+    </div>
+    {{end}}
+
+    <!-- Controls -->
+    <h3>Safety &amp; OPSEC controls</h3>
+    <p class="text-muted">These are configured in <code>config.json</code> and take effect at startup (the kill switch above is the exception &mdash; it toggles live). Restart after changing config to update this posture. See <code>docs/SETUP_CONTROLS.md</code> for how to configure each, with examples.</p>
+    <table class="table table-striped" id="controlsTable">
+        <thead>
+            <tr>
+                <th>Control</th>
+                <th>Area</th>
+                <th class="col-md-2">Status</th>
+                <th>Detail</th>
+                <th class="col-md-2"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range $i, $c := .Engagement.Controls}}
+            <tr>
+                <td><strong>{{$c.Name}}</strong></td>
+                <td><span class="label label-info">{{$c.Category}}</span></td>
+                <td>
+                    {{if $c.Active}}<span class="label label-success">ON</span>{{else}}<span class="label label-default">off</span>{{end}}
+                </td>
+                <td class="text-muted">{{$c.Detail}}</td>
+                <td>
+                    <button type="button" class="btn btn-xs btn-default jp-help-btn" data-help="help-{{$i}}"
+                        data-toggle="tooltip" data-placement="left" title="{{$c.Help}}">
+                        <i class="fa fa-question-circle"></i> How to set up
+                    </button>
+                </td>
+            </tr>
+            <tr class="jp-help-row" id="help-{{$i}}" style="display:none;">
+                <td colspan="5">
+                    <div class="text-muted" style="margin-bottom:8px;">{{$c.Help}}</div>
+                    <div class="text-muted" style="margin-bottom:4px;"><small>Add to <code>config.json</code> and restart:</small></div>
+                    <pre style="margin:0;">{{$c.Config}}</pre>
+                </td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    <p class="text-muted"><small>Snapshot generated {{.Engagement.GeneratedAt}}. A read-only JSON version is available at <code>/api/engagement</code>.</small></p>
+</div>
+{{end}}
+{{define "scripts"}}
+<script>
+    $(function () {
+        // Hover shows the one-line help; clicking "How to set up" expands the config.
+        $('[data-toggle="tooltip"]').tooltip();
+        $('.jp-help-btn').on('click', function () {
+            $('#' + $(this).data('help')).toggle();
+        });
+    });
+</script>
+{{end}}

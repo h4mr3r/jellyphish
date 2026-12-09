@@ -1,0 +1,416 @@
+/*
+    jellyphish-theme.css
+    A monospace, oxblood "confidential console" reskin, loaded after gophish.css.
+    It restyles appearance only — no structure, classes, or IDs change, so every
+    control keeps working exactly as before. Inspired by the CONFIDENTIAL
+    pentest-report look: all-monospace, $-prompt headers, thick oxblood accent
+    bars, sharp corners, dark table headers.
+*/
+
+:root {
+    --jp-oxblood: #7d1d1d;
+    --jp-oxblood-dark: #5c1414;
+    --jp-ink: #191919;
+    --jp-rust: #b0451c;
+    --jp-paper: #ffffff;
+    --jp-panel: #f4f2f1;
+    --jp-row: #ece8e6;
+    --jp-line: #d3cdcb;
+    --jp-text: #202020;
+    --jp-muted: #6d6663;
+    --jp-good: #2f7d32;
+    --jp-mono: "JetBrains Mono", "Cascadia Mono", "DejaVu Sans Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* ---- Base: commit to monospace everywhere ---- */
+body,
+.navbar, .nav, .btn, .label, .alert, .panel, .well, .modal,
+h1, h2, h3, h4, h5, h6,
+input, textarea, select, button,
+table, .table, td, th, .form-control, .control-label, .form-label,
+.dataTables_wrapper, .dataTables_filter, .dataTables_info, .dataTables_paginate {
+    font-family: var(--jp-mono) !important;
+}
+body {
+    color: var(--jp-text);
+    background: var(--jp-paper);
+    -webkit-font-smoothing: antialiased;
+    font-size: 13px;
+}
+a { color: var(--jp-oxblood); }
+a:hover, a:focus { color: var(--jp-oxblood-dark); }
+hr { border-top: 1px solid var(--jp-line); }
+
+/* ---- Top navbar: ink bar with an oxblood wordmark ---- */
+.navbar-inverse {
+    background: var(--jp-ink) !important;
+    border: none;
+    border-bottom: 2px solid var(--jp-oxblood);
+    border-radius: 0;
+}
+.navbar-logo { display: none !important; }
+.navbar-inverse .navbar-brand {
+    color: var(--jp-oxblood) !important;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding-left: 18px;
+}
+.navbar-inverse .navbar-brand::before {
+    content: "> ";
+    color: #e8e2e0;
+}
+.navbar-inverse .navbar-nav > li > a { color: #cfc7c5; }
+
+/* ---- Sidebar nav ---- */
+.nav-sidebar > li > a {
+    color: var(--jp-text) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-size: 12px;
+    border-radius: 0;
+    border-left: 3px solid transparent;
+}
+.nav-sidebar > li > a:hover,
+.nav-sidebar > li > a:focus {
+    background: var(--jp-panel) !important;
+    border-left-color: var(--jp-line);
+}
+.nav-sidebar > .active > a,
+.nav-sidebar > .active > a:hover,
+.nav-sidebar > .active > a:focus {
+    background: var(--jp-oxblood) !important;
+    color: #fff !important;
+    border-left-color: var(--jp-ink);
+}
+.nav-sidebar > li > a > i.fa { color: var(--jp-oxblood); margin-right: 4px; }
+.nav-sidebar > .active > a > i.fa { color: #fff; }
+.nav-badge.badge { background: var(--jp-ink); border-radius: 0; }
+
+/* ---- $-prompt page headers with an oxblood bar + rule ---- */
+h1.page-header, .page-header {
+    border-bottom: 3px solid var(--jp-oxblood);
+    padding-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--jp-ink);
+    font-weight: 700;
+}
+h1.page-header {
+    border-left: 7px solid var(--jp-oxblood);
+    padding-left: 14px;
+}
+h1.page-header::before {
+    content: "$ ";
+    color: var(--jp-oxblood);
+    font-weight: 700;
+}
+
+/* ---- Tables: dark header, white mono caps, striped warm rows ---- */
+.table { color: var(--jp-text); }
+.table > thead > tr > th,
+table.dataTable thead th {
+    background: var(--jp-ink);
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 700;
+    border: none !important;
+    font-size: 11px;
+    vertical-align: middle;
+}
+.table > tbody > tr > td,
+.table > tbody > tr > th {
+    border-top: 1px solid var(--jp-line);
+    vertical-align: middle;
+}
+.table-striped > tbody > tr:nth-of-type(odd) { background: var(--jp-panel); }
+.table-hover > tbody > tr:hover { background: var(--jp-row); }
+.table-bordered, .table-bordered > tbody > tr > td, .table-bordered > thead > tr > th { border-color: var(--jp-line); }
+
+/* ---- Panels & wells: sharp with an oxblood left accent ---- */
+.panel {
+    border-radius: 0;
+    border: 1px solid var(--jp-line);
+    border-left: 4px solid var(--jp-oxblood);
+    box-shadow: none;
+}
+.panel-default > .panel-heading, .panel-heading {
+    background: var(--jp-panel);
+    border-radius: 0;
+    border-bottom: 1px solid var(--jp-line);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-weight: 700;
+    color: var(--jp-ink);
+}
+.well {
+    border-radius: 0;
+    background: var(--jp-panel);
+    border: 1px solid var(--jp-line);
+    box-shadow: none;
+}
+
+/* ---- Buttons: sharp mono caps; primary = oxblood ---- */
+.btn {
+    border-radius: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-weight: 700;
+    font-size: 12px;
+}
+.btn-primary {
+    background: var(--jp-oxblood);
+    border-color: var(--jp-oxblood-dark);
+    color: #fff;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active, .btn-primary.active {
+    background: var(--jp-oxblood-dark);
+    border-color: var(--jp-oxblood-dark);
+}
+.btn-default {
+    background: #fff;
+    border-color: var(--jp-line);
+    color: var(--jp-text);
+}
+.btn-default:hover, .btn-default:focus { border-color: var(--jp-oxblood); color: var(--jp-oxblood); }
+.btn-danger { background: var(--jp-rust); border-color: #8f3313; }
+.btn-danger:hover, .btn-danger:focus { background: #8f3313; }
+.btn-success { background: var(--jp-good); border-color: #256026; }
+
+/* ---- Forms ---- */
+.form-control {
+    border-radius: 0;
+    border: 1px solid var(--jp-line);
+    box-shadow: none;
+    color: var(--jp-text);
+}
+.form-control:focus {
+    border-color: var(--jp-oxblood);
+    box-shadow: 0 0 0 1px var(--jp-oxblood);
+}
+.control-label, .form-label { color: var(--jp-ink); font-weight: 700; }
+
+/* ---- Labels / badges (used by the Engagement status table) ---- */
+.label {
+    border-radius: 0;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 3px 7px;
+}
+.label-success { background: var(--jp-good); }
+.label-default { background: transparent; color: var(--jp-muted); border: 1px solid var(--jp-line); }
+.label-info { background: transparent; color: var(--jp-oxblood); border: 1px solid var(--jp-oxblood); }
+.label-danger { background: var(--jp-oxblood); }
+.label-warning { background: var(--jp-rust); }
+
+/* ---- Alerts ---- */
+.alert { border-radius: 0; border-width: 1px; border-left-width: 4px; }
+.alert-danger { background: #f7ecec; border-color: var(--jp-oxblood); color: var(--jp-oxblood-dark); }
+.alert-warning { background: #f7f1e9; border-color: var(--jp-rust); color: #7a3211; }
+.alert-success { background: #eef5ee; border-color: var(--jp-good); color: #1f5720; }
+.alert-info { background: var(--jp-panel); border-color: var(--jp-oxblood); color: var(--jp-text); }
+
+/* ---- Code / config snippets ---- */
+pre, code {
+    border-radius: 0;
+    font-family: var(--jp-mono);
+}
+pre {
+    background: var(--jp-panel);
+    border: 1px solid var(--jp-line);
+    border-left: 3px solid var(--jp-oxblood);
+    color: var(--jp-text);
+}
+
+/* ---- Modals ---- */
+.modal-content { border-radius: 0; border: 1px solid var(--jp-ink); }
+.modal-header { background: var(--jp-panel); border-bottom: 2px solid var(--jp-oxblood); }
+.modal-title { text-transform: uppercase; letter-spacing: 0.03em; font-weight: 700; color: var(--jp-ink); }
+
+/* ---- Login / reset card ---- */
+.form-signin, .form-reset {
+    border: 1px solid var(--jp-line);
+    border-top: 4px solid var(--jp-oxblood);
+    border-radius: 0;
+    background: #fff;
+}
+.form-signin-heading, .form-reset-heading {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--jp-ink);
+}
+
+/* ---- Nav tabs (used in editors) ---- */
+.nav-tabs { border-bottom: 2px solid var(--jp-oxblood); }
+.nav-tabs > li.active > a,
+.nav-tabs > li.active > a:hover,
+.nav-tabs > li.active > a:focus {
+    border-radius: 0;
+    border-color: var(--jp-line) var(--jp-line) transparent;
+    color: var(--jp-oxblood);
+    font-weight: 700;
+}
+.nav-tabs > li > a { border-radius: 0; text-transform: uppercase; letter-spacing: 0.03em; }
+
+/* ---- Tooltips (e.g. the Engagement "How to set up" hover) ---- */
+.tooltip { font-family: var(--jp-mono) !important; }
+.tooltip-inner {
+    background: var(--jp-ink);
+    color: #fff;
+    border-radius: 0;
+    border-left: 3px solid var(--jp-oxblood);
+    font-family: var(--jp-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+    max-width: 320px;
+    padding: 7px 10px;
+}
+.tooltip.top .tooltip-arrow,
+.tooltip.top-left .tooltip-arrow,
+.tooltip.top-right .tooltip-arrow { border-top-color: var(--jp-ink); }
+.tooltip.bottom .tooltip-arrow,
+.tooltip.bottom-left .tooltip-arrow,
+.tooltip.bottom-right .tooltip-arrow { border-bottom-color: var(--jp-ink); }
+.tooltip.left .tooltip-arrow { border-left-color: var(--jp-ink); }
+.tooltip.right .tooltip-arrow { border-right-color: var(--jp-ink); }
+
+/* ---- DataTables pagination (e.g. the campaign results table) ---- */
+.dataTables_paginate .paginate_button,
+.pagination > li > a,
+.pagination > li > span {
+    border-radius: 0 !important;
+    border: 1px solid var(--jp-line) !important;
+    background: #fff !important;
+    color: var(--jp-text) !important;
+    font-family: var(--jp-mono) !important;
+}
+.dataTables_paginate .paginate_button:hover,
+.pagination > li > a:hover,
+.pagination > li > a:focus {
+    background: var(--jp-panel) !important;
+    border-color: var(--jp-oxblood) !important;
+    color: var(--jp-oxblood) !important;
+}
+.dataTables_paginate .paginate_button.current,
+.dataTables_paginate .paginate_button.current:hover,
+.pagination > .active > a,
+.pagination > .active > span,
+.pagination > .active > a:hover,
+.pagination > .active > a:focus {
+    background: var(--jp-oxblood) !important;
+    border-color: var(--jp-oxblood-dark) !important;
+    color: #fff !important;
+}
+.dataTables_paginate .paginate_button.disabled,
+.pagination > .disabled > a,
+.pagination > .disabled > span {
+    color: var(--jp-muted) !important;
+    opacity: 0.55;
+}
+
+/* ---- Custom checkboxes / radios (checkbox-primary) ---- */
+.checkbox label::before,
+.radio label::before {
+    border-radius: 0;
+    border-color: var(--jp-line);
+}
+.checkbox-primary input[type="checkbox"]:checked + label::before,
+.checkbox-primary input[type="radio"]:checked + label::before,
+.radio-primary input[type="radio"]:checked + label::before {
+    background-color: var(--jp-oxblood) !important;
+    border-color: var(--jp-oxblood-dark) !important;
+}
+.checkbox-primary input[type="checkbox"]:checked + label::after,
+.checkbox-primary input[type="radio"]:checked + label::after {
+    color: #fff !important;
+}
+.checkbox input:focus + label::before,
+.radio input:focus + label::before {
+    outline: 2px solid var(--jp-oxblood);
+    outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ============================================================
+   SweetAlert2 dialogs (confirm/cancel popups: delete, launch, …)
+   Buttons carry an inline background-color from JS confirmButtonColor,
+   so these overrides use !important to win over the inline style.
+   ============================================================ */
+.swal2-popup {
+    background: var(--jp-paper);
+    color: var(--jp-text);
+    border: 1px solid var(--jp-line);
+    border-top: 3px solid var(--jp-oxblood);
+    border-radius: 0;
+    font-family: var(--jp-mono);
+    box-shadow: 0 10px 40px rgba(25, 25, 25, 0.28);
+}
+.swal2-title {
+    color: var(--jp-ink);
+    font-family: var(--jp-mono);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.swal2-content,
+#swal2-content {
+    color: var(--jp-muted);
+    font-family: var(--jp-mono);
+}
+.swal2-actions .swal2-styled {
+    border-radius: 0;
+    font-family: var(--jp-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: none !important;
+}
+/* Primary/confirm action — oxblood, regardless of JS confirmButtonColor. */
+.swal2-actions .swal2-styled.swal2-confirm {
+    background-color: var(--jp-oxblood) !important;
+    border: 1px solid var(--jp-oxblood) !important;
+    color: #ffffff !important;
+}
+.swal2-actions .swal2-styled.swal2-confirm:hover {
+    background-color: var(--jp-oxblood-dark) !important;
+    border-color: var(--jp-oxblood-dark) !important;
+}
+/* Secondary/cancel action — quiet, outlined. */
+.swal2-actions .swal2-styled.swal2-cancel {
+    background-color: var(--jp-panel) !important;
+    border: 1px solid var(--jp-line) !important;
+    color: var(--jp-text) !important;
+}
+.swal2-actions .swal2-styled.swal2-cancel:hover {
+    background-color: var(--jp-row) !important;
+    border-color: var(--jp-muted) !important;
+}
+.swal2-actions .swal2-styled:focus {
+    outline: 2px solid var(--jp-oxblood);
+    outline-offset: 2px;
+}
+.swal2-close:hover { color: var(--jp-oxblood); }
+.swal2-input,
+.swal2-textarea,
+.swal2-select {
+    border-radius: 0;
+    border: 1px solid var(--jp-line);
+    font-family: var(--jp-mono);
+    color: var(--jp-text);
+}
+.swal2-input:focus,
+.swal2-textarea:focus {
+    border-color: var(--jp-oxblood);
+    box-shadow: none;
+}
+/* Status icons tuned to the palette. */
+.swal2-icon.swal2-warning { border-color: var(--jp-rust); color: var(--jp-rust); }
+.swal2-icon.swal2-error { border-color: var(--jp-oxblood); color: var(--jp-oxblood); }
+.swal2-icon.swal2-error [class^='swal2-x-mark-line'] { background-color: var(--jp-oxblood); }
+.swal2-icon.swal2-success { border-color: var(--jp-good); color: var(--jp-good); }
+.swal2-icon.swal2-success [class^='swal2-success-line'] { background-color: var(--jp-good); }
+.swal2-icon.swal2-success .swal2-success-ring { border-color: rgba(47, 125, 50, 0.3); }
+.swal2-icon.swal2-question { border-color: var(--jp-oxblood); color: var(--jp-oxblood); }

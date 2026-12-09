@@ -1,0 +1,26 @@
+# golangci-lint configuration.
+#
+# Runs in CI as an *advisory* job (see .github/workflows/ci.yml) because the
+# upstream GoPhish code predates this config. A conservative linter set is
+# enabled so new code gets useful signal without drowning in legacy findings.
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  disable-all: true
+  enable:
+    - govet
+    - ineffassign
+    - misspell
+    - unconvert
+    - staticcheck
+
+issues:
+  # Keep noise down on the large legacy tree; surface new problems.
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-dirs:
+    - static
+    - db

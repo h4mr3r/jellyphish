@@ -1,0 +1,165 @@
+{{define "body"}}
+<div class="col-sm-9 col-sm-offset-3 col-md-10 col-md-offset-2 main">
+    <h1 class="page-header">
+        Landing Pages
+    </h1>
+    <div id="flashes" class="row"></div>
+    <div class="row">
+        <button type="button" class="btn btn-primary" onclick="edit(-1)" data-toggle="modal" data-backdrop="static"
+            data-target="#modal"><i class="fa fa-plus"></i> New Page</button>
+    </div>
+    &nbsp;
+    <div id="loading">
+        <i class="fa fa-spinner fa-spin fa-4x"></i>
+    </div>
+    <div id="emptyMessage" class="row" style="display:none;">
+        <div class="alert alert-info">
+            No pages created yet. Let's create one!
+        </div>
+    </div>
+    <div class="row">
+        <table id="pagesTable" class="table" style="display:none;">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Last Modified Date</th>
+                    <th class="col-md-2 no-sort"></th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal fade" id="modal" tabindex="-1" role="dialog" aria-labelledby="modalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <!-- New Template Modal -->
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" onclick="dismiss()"><span
+                        aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="modalLabel">New Landing Page</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row" id="modal.flashes"></div>
+                <label class="control-label" for="name">Name:</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="Page name" id="name" autofocus />
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-danger" data-toggle="modal" data-backdrop="static" data-target="#importSiteModal"><i
+                            class="fa fa-globe"></i>
+                        Import Site</button>
+                </div>
+                <!-- Nav tabs -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="active" role="html"><a href="#html" aria-controls="html" role="tab" data-toggle="tab">HTML</a></li>
+                </ul>
+                <!-- Tab panes -->
+                <div class="tab-content">
+                    <div role="tabpanel" class="tab-pane active" id="html">
+                        <textarea id="html_editor"></textarea>
+                    </div>
+                </div>
+                <div class="checkbox checkbox-primary">
+                    <input id="capture_credentials_checkbox" type="checkbox">
+                    <label for="capture_credentials_checkbox">Capture Submitted Data <i class="fa fa-question-circle"
+                            data-toggle="tooltip" data-placement="right" title="If the landing page contains a form, submitted input (except passwords!) will be captured."></i></label>
+                </div>
+                <div class="checkbox checkbox-primary" id="capture_passwords">
+                    <input id="capture_passwords_checkbox" type="checkbox">
+                    <label for="capture_passwords_checkbox">Capture Passwords</label>
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-circle"></i> <b>Warning:</b> Credentials are currently <b>not
+                            encrypted</b>. This means that captured passwords are stored in the database as cleartext.
+                        Be careful with this!
+                    </div>
+                </div>
+                <div class="checkbox checkbox-primary" id="check_user_activity">
+                    <input id="check_user_activity_checkbox" type="checkbox">
+                    <label for="check_user_activity_checkbox">Check User Activity</label>
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-circle"></i> When enabled, a small script is added to the page. It reports an
+                        <b>Activity Detected</b> event only after a genuine, human interaction (mouse, keyboard, scroll or touch) &mdash;
+                        events synthesized by automated URL scanners and sandboxes are ignored, so this reflects a real person on the page
+                        rather than an automated fetch. The script is injected before <code>&lt;/body&gt;</code>, or appended to the page if no
+                        closing body tag is present. To use your own reporting logic instead, leave this unchecked and send a
+                        <code>PATCH</code> request to the current URL yourself.
+                    </div>
+                </div>
+                <div id="redirect_url">
+                    <label class="control-label" for="redirect_url_input">Redirect to: <i class="fa fa-question-circle"
+                            data-toggle="tooltip" data-placement="right" title="This option lets you redirect the user to a page after credentials are submitted."></i></label>
+                    <div class="form-group">
+                        <input id="redirect_url_input" class="form-control" placeholder="http://example.com" />
+                    </div>
+                </div>
+                <!-- Multi-stage scenario editor (progressive enhancement, stages.js) -->
+                <div class="panel panel-default" id="stagesPanel" style="margin-top:15px;">
+                    <div class="panel-heading jp-stage-head">
+                        <span><i class="fa fa-list-ol"></i> Additional Stages
+                            <i class="fa fa-question-circle" data-toggle="tooltip" data-placement="right"
+                                title="Turn this landing page into a multi-step flow. The page above is stage 0; each stage here is another URL the recipient walks through (sign-in &rarr; verify &rarr; done). Requires a signing key (path_tokens.key) configured on the server."></i>
+                        </span>
+                        <button type="button" class="btn btn-sm btn-default" id="addStageBtn"><i class="fa fa-plus"></i> Add Stage</button>
+                    </div>
+                    <div class="panel-body">
+                        <div id="stagesEmpty" class="text-muted">No additional stages &mdash; this is a single-page landing.</div>
+                        <div id="stagesList"></div>
+                        <div class="checkbox checkbox-primary" id="free_navigation" style="margin-top:10px;">
+                            <input id="free_navigation_checkbox" type="checkbox">
+                            <label for="free_navigation_checkbox">Allow free navigation between stages
+                                <i class="fa fa-question-circle" data-toggle="tooltip" data-placement="right"
+                                    title="Make the page feel like a real, browsable web app: exposes a signed link to every stage via the {{`{{.Stages}}`}} template variable so you can add a nav bar and the recipient can move between stages (GET) instead of being forced strictly forward. Submissions (POST) still advance and record as usual."></i>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" data-dismiss="modal" class="btn btn-default" onclick="dismiss()">Cancel</button>
+                <button type="button" class="btn btn-primary" id="modalSubmit">Save Page</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal -->
+<div class="modal fade" id="importSiteModal" tabindex="-1" role="dialog" aria-labelledby="importSiteModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <!-- New Template Modal -->
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="importSiteModalLabel">Import Site</h4>
+            </div>
+            <div class="modal-body">
+                <div class="row" id="modal.flashes"></div>
+                <label class="control-label" for="url">URL:</label>
+                <div class="form-group">
+                    <input type="text" class="form-control" placeholder="http://google.com" id="url" autofocus />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" data-dismiss="modal" class="btn btn-default">Cancel</button>
+                <button type="button" class="btn btn-primary" id="modalSubmit" onclick="importSite()">Import</button>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}
+{{define "scripts"}}
+<style>
+    .jp-stage-head { display: flex; align-items: center; justify-content: space-between; }
+    .jp-stage { margin-bottom: 10px; }
+    .jp-stage .jp-slug { margin-bottom: 6px; }
+    .jp-stage .jp-html { font-family: monospace; font-size: 12px; white-space: pre; margin-bottom: 6px; }
+    .jp-stage-opts label { font-weight: normal; margin-right: 14px; }
+    .jp-stage-ctrls .btn { margin-left: 2px; }
+</style>
+<script src="/js/src/vendor/ckeditor/ckeditor.js"></script>
+<script src="/js/src/vendor/ckeditor/adapters/jquery.js"></script>
+<script src="/js/dist/app/autocomplete.min.js"></script>
+<script src="/js/dist/app/landing_pages.min.js"></script>
+<script src="/js/src/app/stages.js"></script>
+{{end}}

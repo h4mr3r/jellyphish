@@ -1,0 +1,76 @@
+# JellyPhish redirector — nginx reverse proxy for a disposable VM.
+#
+# Targets and their security tools only ever touch THIS box. It forwards traffic
+# to your real (private) JellyPhish phishing server, which is never exposed. If
+# the link is investigated or blocked, you burn this throwaway VM, not the core.
+#
+# Placeholders (${...}) are filled in by setup.sh via envsubst. This is the
+# TLS config; setup.sh obtains the certificate before enabling it.
+
+upstream jellyphish_phish {
+    # Your real JellyPhish phishing server. It must be reachable ONLY from this
+    # redirector (bind it to a private interface + firewall — see README).
+    server ${PHISH_UPSTREAM};   # e.g. 10.0.0.5:8080
+}
+
+# Port 80: serve ACME challenges and push everything else to HTTPS.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${REDIRECTOR_DOMAIN};
+    server_tokens off;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# Port 443: the phishing edge.
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${REDIRECTOR_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${REDIRECTOR_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${REDIRECTOR_DOMAIN}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    # Don't advertise nginx (pair with JellyPhish's own fingerprint settings).
+    server_tokens off;
+
+    location / {
+        # --- Optional edge pre-filter (belt-and-suspenders with the app's own
+        # scanner filter). Uncomment to drop obvious automation here too: ---
+        # if ($http_user_agent ~* "(bot|crawler|spider|curl|wget|python-requests|go-http-client|headless|bingpreview)") {
+        #     return 404;
+        # }
+
+        proxy_pass http://jellyphish_phish;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        # JellyPhish honors X-Forwarded-For (ProxyHeaders), so click tracking,
+        # netscope (CIDR) and geoscope (country) all see the real client IP
+        # through the proxy.
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # --- Optional: feed the TLS JA3 fingerprint to the request classifier ---
+        # The edge terminates TLS, so only it can see the client's ClientHello.
+        # Forwarding the JA3 hash lets JellyPhish's multi-signal classifier score
+        # the TLS stack (real browser vs. HTTP library) — the strongest signal it
+        # has, and one the app alone cannot compute (Go's stdlib doesn't expose
+        # the raw ClientHello). Requires an nginx build with a JA3 module that
+        # provides $http_ssl_ja3 (e.g. the fooinha/nginx-ssl-ja3 module); the
+        # variable name may differ per module. Then set, in JellyPhish config.json:
+        #   "classification": { "enabled": true, "trust_proxy_ja3": true }
+        # so the app honors this header (and only trust it behind your own proxy).
+        # proxy_set_header X-JA3 $http_ssl_ja3;
+
+        proxy_read_timeout 30s;
+    }
+}
